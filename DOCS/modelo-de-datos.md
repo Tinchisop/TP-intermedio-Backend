@@ -183,4 +183,544 @@ No puse un indice aparte solo en `{ categoria: 1 }` porque el compuesto ya lo cu
 
 ## 5. Documentos de ejemplo
 
-_(pendiente)_
+Los documentos estan escritos en formato Extended JSON, el mismo que usan `mongoexport` y `mongoimport`. Por eso los `ObjectId` aparecen como `{ "$oid": "..." }` y las fechas como `{ "$date": "..." }`, asi se ve el tipo real de cada campo. Los precios estan en pesos argentinos y son Number enteros.
+
+Los IDs estan armados para que sea facil seguir las referencias: los de `usuarios` empiezan con `665f1a`, los de `categorias` con `665f2b`, los de `productos` con `665f3c` y los de `pedidos` con `665f4d`. Todas las referencias apuntan a documentos que existen en estos ejemplos.
+
+Hay algunos casos puestos a proposito:
+
+- El primer pedido de Sofia tiene la notebook a $849.999, pero hoy el producto cuesta $899.999. Es el precio que pago antes del aumento y muestra por que los items guardan una copia del precio.
+- El segundo pedido de Sofia se manda a una direccion distinta a la de su perfil, por eso `direccionEnvio` va embebida en el pedido.
+- El teclado HyperX tiene `stock: 0` (producto sin stock que sigue publicado) y Valentina tiene `activo: false` (cuenta dada de baja que igual conserva su pedido cancelado).
+
+### usuarios
+
+Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reales.
+
+```json
+[
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000001"
+    },
+    "nombre": "Martina",
+    "apellido": "Gomez",
+    "email": "martina.gomez@techstore.com",
+    "password": "$2b$10$Qe8vJpZ1kM3xYw7HnA2uLe9rT4sB6cD1fG5hJ8kL0mN2pR4tV6xZa",
+    "rol": "admin",
+    "telefono": "1145678901",
+    "direccion": {
+      "calle": "Av. Corrientes",
+      "numero": "1234",
+      "ciudad": "CABA",
+      "provincia": "Buenos Aires",
+      "codigoPostal": "C1043"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-01T10:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-01T10:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "nombre": "Lucas",
+    "apellido": "Fernandez",
+    "email": "lucas.fernandez@techstore.com",
+    "password": "$2b$10$Zx4cV7bN1mQ9wE3rT6yU8iO2pA5sD7fG0hJ3kL6zX9cV2bN5mQ8wE",
+    "rol": "admin",
+    "telefono": "1156789012",
+    "direccion": {
+      "calle": "Av. Santa Fe",
+      "numero": "3050",
+      "ciudad": "CABA",
+      "provincia": "Buenos Aires",
+      "codigoPostal": "C1425"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-01T10:05:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-01T10:05:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "nombre": "Sofia",
+    "apellido": "Perez",
+    "email": "sofi.perez@gmail.com",
+    "password": "$2b$10$Hk2jL4mN6pQ8rS0tU2vW4xY6zA8bC0dE2fG4hI6jK8lM0nO2pQ4rS",
+    "rol": "cliente",
+    "telefono": "1167890123",
+    "direccion": {
+      "calle": "Mitre",
+      "numero": "845",
+      "ciudad": "Rosario",
+      "provincia": "Santa Fe",
+      "codigoPostal": "S2000"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-10-12T18:22:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T09:15:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000004"
+    },
+    "nombre": "Juan",
+    "apellido": "Rodriguez",
+    "email": "juanrodriguez88@hotmail.com",
+    "password": "$2b$10$Ab3cD5eF7gH9iJ1kL3mN5oP7qR9sT1uV3wX5yZ7aB9cD1eF3gH5iJ",
+    "rol": "cliente",
+    "telefono": "3514567890",
+    "direccion": {
+      "calle": "Bv. San Juan",
+      "numero": "560 2B",
+      "ciudad": "Cordoba",
+      "provincia": "Cordoba",
+      "codigoPostal": "X5000"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-10-25T14:40:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-10-25T14:40:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000005"
+    },
+    "nombre": "Valentina",
+    "apellido": "Lopez",
+    "email": "vale.lopez@yahoo.com",
+    "password": "$2b$10$Mn8bV6cX4zL2kJ0hG8fD6sA4qW2eR0tY8uI6oP4aS2dF0gH8jK6lZ",
+    "rol": "cliente",
+    "telefono": "2614567123",
+    "direccion": {
+      "calle": "San Martin",
+      "numero": "1520",
+      "ciudad": "Mendoza",
+      "provincia": "Mendoza",
+      "codigoPostal": "M5500"
+    },
+    "activo": false,
+    "createdAt": {
+      "$date": "2026-11-02T11:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T16:30:00.000Z"
+    }
+  }
+]
+```
+
+### categorias
+
+```json
+[
+  {
+    "_id": {
+      "$oid": "665f2b000000000000000001"
+    },
+    "nombre": "Notebooks",
+    "slug": "notebooks",
+    "descripcion": "Notebooks para estudio, trabajo y gaming",
+    "activa": true,
+    "createdAt": {
+      "$date": "2026-09-02T09:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-02T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f2b000000000000000002"
+    },
+    "nombre": "Celulares",
+    "slug": "celulares",
+    "descripcion": "Smartphones liberados de todas las marcas",
+    "activa": true,
+    "createdAt": {
+      "$date": "2026-09-02T09:05:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-02T09:05:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f2b000000000000000003"
+    },
+    "nombre": "Perifericos",
+    "slug": "perifericos",
+    "descripcion": "Mouses, teclados, auriculares y monitores",
+    "activa": true,
+    "createdAt": {
+      "$date": "2026-09-02T09:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-02T09:10:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f2b000000000000000004"
+    },
+    "nombre": "Componentes",
+    "slug": "componentes",
+    "descripcion": "Memorias, discos, placas de video y fuentes para armar o mejorar tu PC",
+    "activa": true,
+    "createdAt": {
+      "$date": "2026-09-02T09:15:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-02T09:15:00.000Z"
+    }
+  }
+]
+```
+
+### productos
+
+```json
+[
+  {
+    "_id": {
+      "$oid": "665f3c000000000000000001"
+    },
+    "nombre": "Notebook Lenovo IdeaPad Slim 3 15\"",
+    "slug": "notebook-lenovo-ideapad-slim-3-15",
+    "descripcion": "Notebook liviana con pantalla Full HD de 15.6 pulgadas, ideal para estudio y oficina.",
+    "marca": "Lenovo",
+    "precio": 899999,
+    "stock": 12,
+    "categoria": {
+      "$oid": "665f2b000000000000000001"
+    },
+    "creadoPor": {
+      "$oid": "665f1a000000000000000001"
+    },
+    "imagenes": [
+      "https://cdn.techstore.com/productos/ideapad-slim-3-frente.jpg",
+      "https://cdn.techstore.com/productos/ideapad-slim-3-lateral.jpg"
+    ],
+    "especificaciones": {
+      "procesador": "AMD Ryzen 5 7520U",
+      "ram": "8 GB",
+      "almacenamiento": "512 GB SSD",
+      "pantalla": "15.6\" Full HD"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-03T12:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-15T10:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f3c000000000000000002"
+    },
+    "nombre": "Samsung Galaxy A55 5G 256 GB",
+    "slug": "samsung-galaxy-a55-5g-256gb",
+    "descripcion": "Celular con pantalla Super AMOLED de 6.6 pulgadas y triple camara de 50 MP.",
+    "marca": "Samsung",
+    "precio": 649999,
+    "stock": 20,
+    "categoria": {
+      "$oid": "665f2b000000000000000002"
+    },
+    "creadoPor": {
+      "$oid": "665f1a000000000000000001"
+    },
+    "imagenes": [
+      "https://cdn.techstore.com/productos/galaxy-a55-azul.jpg"
+    ],
+    "especificaciones": {
+      "pantalla": "6.6\" Super AMOLED",
+      "ram": "8 GB",
+      "almacenamiento": "256 GB",
+      "camara": "50 MP + 12 MP + 5 MP"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-03T12:30:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-03T12:30:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f3c000000000000000003"
+    },
+    "nombre": "Mouse Logitech G502 HERO",
+    "slug": "mouse-logitech-g502-hero",
+    "descripcion": "Mouse gamer con sensor HERO de 25.600 DPI y 11 botones programables.",
+    "marca": "Logitech",
+    "precio": 74999,
+    "stock": 35,
+    "categoria": {
+      "$oid": "665f2b000000000000000003"
+    },
+    "creadoPor": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "imagenes": [
+      "https://cdn.techstore.com/productos/g502-hero.jpg"
+    ],
+    "especificaciones": {
+      "dpi": "25600",
+      "conexion": "USB cableado",
+      "botones": "11"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-04T15:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-04T15:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f3c000000000000000004"
+    },
+    "nombre": "Teclado mecanico HyperX Alloy Origins Core",
+    "slug": "teclado-hyperx-alloy-origins-core",
+    "descripcion": "Teclado mecanico TKL con switches HyperX Red e iluminacion RGB.",
+    "marca": "HyperX",
+    "precio": 119999,
+    "stock": 0,
+    "categoria": {
+      "$oid": "665f2b000000000000000003"
+    },
+    "creadoPor": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "imagenes": [
+      "https://cdn.techstore.com/productos/alloy-origins-core.jpg"
+    ],
+    "especificaciones": {
+      "switches": "HyperX Red",
+      "formato": "TKL",
+      "conexion": "USB-C cableado"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-04T15:20:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-28T08:45:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f3c000000000000000005"
+    },
+    "nombre": "Memoria RAM Kingston Fury Beast 16 GB DDR4",
+    "slug": "ram-kingston-fury-beast-16gb-ddr4",
+    "descripcion": "Modulo de memoria DDR4 de 16 GB a 3200 MHz para PC de escritorio.",
+    "marca": "Kingston",
+    "precio": 54999,
+    "stock": 50,
+    "categoria": {
+      "$oid": "665f2b000000000000000004"
+    },
+    "creadoPor": {
+      "$oid": "665f1a000000000000000001"
+    },
+    "imagenes": [
+      "https://cdn.techstore.com/productos/fury-beast-16gb.jpg"
+    ],
+    "especificaciones": {
+      "capacidad": "16 GB",
+      "tipo": "DDR4",
+      "frecuencia": "3200 MHz"
+    },
+    "activo": true,
+    "createdAt": {
+      "$date": "2026-09-05T10:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-09-05T10:00:00.000Z"
+    }
+  }
+]
+```
+
+### pedidos
+
+```json
+[
+  {
+    "_id": {
+      "$oid": "665f4d000000000000000001"
+    },
+    "usuario": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "items": [
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000001"
+        },
+        "nombre": "Notebook Lenovo IdeaPad Slim 3 15\"",
+        "precioUnitario": 849999,
+        "cantidad": 1,
+        "subtotal": 849999
+      },
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000003"
+        },
+        "nombre": "Mouse Logitech G502 HERO",
+        "precioUnitario": 74999,
+        "cantidad": 1,
+        "subtotal": 74999
+      }
+    ],
+    "total": 924998,
+    "estado": "entregado",
+    "direccionEnvio": {
+      "calle": "Mitre",
+      "numero": "845",
+      "ciudad": "Rosario",
+      "provincia": "Santa Fe",
+      "codigoPostal": "S2000"
+    },
+    "createdAt": {
+      "$date": "2026-10-20T21:05:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-10-24T13:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f4d000000000000000002"
+    },
+    "usuario": {
+      "$oid": "665f1a000000000000000004"
+    },
+    "items": [
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000005"
+        },
+        "nombre": "Memoria RAM Kingston Fury Beast 16 GB DDR4",
+        "precioUnitario": 54999,
+        "cantidad": 2,
+        "subtotal": 109998
+      }
+    ],
+    "total": 109998,
+    "estado": "enviado",
+    "direccionEnvio": {
+      "calle": "Bv. San Juan",
+      "numero": "560 2B",
+      "ciudad": "Cordoba",
+      "provincia": "Cordoba",
+      "codigoPostal": "X5000"
+    },
+    "createdAt": {
+      "$date": "2026-11-30T16:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T10:20:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f4d000000000000000003"
+    },
+    "usuario": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "items": [
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000002"
+        },
+        "nombre": "Samsung Galaxy A55 5G 256 GB",
+        "precioUnitario": 649999,
+        "cantidad": 1,
+        "subtotal": 649999
+      }
+    ],
+    "total": 649999,
+    "estado": "pendiente",
+    "direccionEnvio": {
+      "calle": "Cordoba",
+      "numero": "1980",
+      "ciudad": "Rosario",
+      "provincia": "Santa Fe",
+      "codigoPostal": "S2000"
+    },
+    "createdAt": {
+      "$date": "2026-12-05T19:30:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-05T19:30:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f4d000000000000000004"
+    },
+    "usuario": {
+      "$oid": "665f1a000000000000000005"
+    },
+    "items": [
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000004"
+        },
+        "nombre": "Teclado mecanico HyperX Alloy Origins Core",
+        "precioUnitario": 119999,
+        "cantidad": 1,
+        "subtotal": 119999
+      },
+      {
+        "producto": {
+          "$oid": "665f3c000000000000000003"
+        },
+        "nombre": "Mouse Logitech G502 HERO",
+        "precioUnitario": 74999,
+        "cantidad": 1,
+        "subtotal": 74999
+      }
+    ],
+    "total": 194998,
+    "estado": "cancelado",
+    "direccionEnvio": {
+      "calle": "San Martin",
+      "numero": "1520",
+      "ciudad": "Mendoza",
+      "provincia": "Mendoza",
+      "codigoPostal": "M5500"
+    },
+    "createdAt": {
+      "$date": "2026-11-10T08:15:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-11T09:00:00.000Z"
+    }
+  }
+]
+```
