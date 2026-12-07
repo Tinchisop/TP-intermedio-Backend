@@ -111,7 +111,37 @@ El `numero` de la direccion y el `codigoPostal` son String y no Number porque pu
 
 ## 3. Justificación de embeber vs. referenciar
 
-_(pendiente)_
+La regla que segui fue esta: si un dato se comparte entre muchos documentos o tiene vida propia, va en su propia coleccion y se referencia por `ObjectId`. Si pertenece a un solo documento y siempre se lee junto con el, va embebido.
+
+### Por qué las categorias van en una coleccion aparte
+
+Una misma categoria la usan muchos productos. Si la embebiera, el nombre y la descripcion de "Notebooks" se repetirian en cada notebook del catalogo, y con cientos de productos eso es mucha informacion duplicada.
+
+El problema mas grande aparece al editar. Si un admin cambia "Perifericos" por "Perifericos y accesorios", con la categoria referenciada se modifica un solo documento en `categorias` y todos los productos ven el cambio. Embebida, habria que actualizar todos los productos de esa categoria, y si alguno queda sin actualizar el catalogo muestra dos nombres distintos para la misma categoria.
+
+Las categorias tambien existen por su cuenta. El admin las crea antes de cargar productos, el front las lista en el menu y en los filtros, y puede haber una categoria nueva todavia sin productos. Embebidas en el producto, una categoria vacia no existiria en ningun lado y para armar el menu habria que recorrer todos los productos.
+
+Tampoco tendria sentido el camino inverso, meter los productos adentro de la categoria. Un producto se lee y se edita solo (en su pagina, en el carrito, en un pedido) y la cantidad de productos por categoria no tiene limite, asi que el documento de la categoria podria crecer sin control y acercarse al maximo de 16 MB que tiene MongoDB por documento.
+
+Con la referencia, filtrar por categoria es una consulta simple sobre `productos.categoria` (que va con indice, ver seccion 4). Cuando hace falta mostrar el nombre de la categoria se usa `populate` en Mongoose.
+
+### Otras referencias
+
+`pedidos.usuario` referencia al cliente por el mismo motivo. El usuario existe aunque no compre nada, puede cambiar su email o telefono y no queremos copiar sus datos en cada pedido. Los pedidos tampoco van embebidos dentro del usuario porque un cliente puede acumular muchos a lo largo del tiempo y el admin necesita listar los pedidos de todos los clientes juntos, por ejemplo para ver cuales estan pendientes de envio.
+
+`productos.creadoPor` es una referencia simple al admin que cargo el producto. Sirve para saber quien lo dio de alta sin duplicar datos del usuario.
+
+### Qué decidi embeber y por qué
+
+`usuarios.direccion` es la direccion de ese usuario y nadie mas la usa. Se lee siempre junto con el perfil y no tiene sentido buscarla por separado.
+
+`productos.especificaciones` cambia segun el tipo de producto: una notebook tiene procesador y RAM, un mouse tiene DPI y conexion. Embebido como objeto, cada producto guarda las que le corresponden sin forzar una estructura fija, y se muestran siempre en la pagina del producto.
+
+`pedidos.items` es el caso mas importante. Cada item guarda el `ObjectId` del producto, pero tambien una copia del nombre y del precio al momento de la compra. Si despues el admin sube el precio de un producto o lo da de baja, los pedidos viejos tienen que seguir mostrando lo que el cliente pago en ese momento. Los items solo se leen junto con su pedido y un pedido tiene una cantidad acotada de items, asi que el documento no crece sin limite.
+
+`pedidos.direccionEnvio` es una copia de la direccion a la que se mando ese pedido. Si el cliente se muda y cambia su direccion en el perfil, el pedido anterior tiene que seguir mostrando a donde se envio.
+
+Guardar `subtotal` en cada item y `total` en el pedido tambien sigue esa idea: se calculan una sola vez al confirmar la compra y quedan fijos, asi el historial no depende de los precios actuales.
 
 ## 4. Índices propuestos
 
