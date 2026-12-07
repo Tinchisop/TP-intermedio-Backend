@@ -25,7 +25,89 @@ Relaciones:
 
 ## 2. Diagrama del modelo
 
-_(pendiente)_
+El diagrama esta hecho en Mermaid, asi que GitHub lo muestra directo al abrir este archivo. PK es la clave primaria (`_id`), FK un campo que guarda el `ObjectId` de otra coleccion y UK un campo que no se puede repetir.
+
+```mermaid
+erDiagram
+    categorias ||--o{ productos : "agrupa (1:N)"
+    usuarios ||--o{ pedidos : "hace (1:N)"
+    usuarios ||--o{ productos : "admin que lo cargo (1:N)"
+    productos }o--o{ pedidos : "items[].producto (N:M)"
+
+    usuarios {
+        ObjectId _id PK
+        String nombre
+        String apellido
+        String email UK
+        String password "hash, nunca en texto plano"
+        String rol "admin | cliente"
+        String telefono
+        Object direccion "embebido"
+        Boolean activo
+        Date createdAt
+        Date updatedAt
+    }
+
+    categorias {
+        ObjectId _id PK
+        String nombre UK
+        String slug UK
+        String descripcion
+        Boolean activa
+        Date createdAt
+        Date updatedAt
+    }
+
+    productos {
+        ObjectId _id PK
+        String nombre
+        String slug UK
+        String descripcion
+        String marca
+        Number precio
+        Number stock
+        ObjectId categoria FK "ref categorias, obligatorio"
+        ObjectId creadoPor FK "ref usuarios (admin)"
+        Array imagenes "lista de URLs"
+        Object especificaciones "embebido"
+        Boolean activo
+        Date createdAt
+        Date updatedAt
+    }
+
+    pedidos {
+        ObjectId _id PK
+        ObjectId usuario FK "ref usuarios, obligatorio"
+        Array items "embebidos"
+        Number total
+        String estado "pendiente | pagado | enviado | entregado | cancelado"
+        Object direccionEnvio "embebido"
+        Date createdAt
+        Date updatedAt
+    }
+```
+
+### Relaciones
+
+| Relación | Cardinalidad | Cómo se guarda |
+|---|---|---|
+| Categoria y Productos | 1:N | `productos.categoria` guarda el `ObjectId` de la categoria. Es la referencia obligatoria de la consigna. |
+| Usuario y Pedidos | 1:N | `pedidos.usuario` guarda el `ObjectId` del cliente que compro. |
+| Usuario (admin) y Productos | 1:N | `productos.creadoPor` guarda el `ObjectId` del admin que cargo el producto. |
+| Productos y Pedidos | N:M | Cada elemento de `pedidos.items` guarda el `ObjectId` del producto. Un pedido puede tener varios productos y un producto puede estar en muchos pedidos. |
+
+### Campos embebidos
+
+Estos objetos no son colecciones, viven adentro del documento padre:
+
+| Campo | Dónde está | Estructura |
+|---|---|---|
+| `direccion` | `usuarios` | `{ calle: String, numero: String, ciudad: String, provincia: String, codigoPostal: String }` |
+| `especificaciones` | `productos` | Objeto libre segun el tipo de producto, por ejemplo `{ procesador: String, ram: String, almacenamiento: String }` en una notebook |
+| `items` | `pedidos` | Array de `{ producto: ObjectId, nombre: String, precioUnitario: Number, cantidad: Number, subtotal: Number }` |
+| `direccionEnvio` | `pedidos` | Misma estructura que `usuarios.direccion` |
+
+El `numero` de la direccion y el `codigoPostal` son String y no Number porque pueden traer letras (por ejemplo "1234 B" o "C1425") y nunca se usan para hacer cuentas.
 
 ## 3. Justificación de embeber vs. referenciar
 
