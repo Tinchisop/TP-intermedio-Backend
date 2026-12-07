@@ -145,7 +145,41 @@ Guardar `subtotal` en cada item y `total` en el pedido tambien sigue esa idea: s
 
 ## 4. Índices propuestos
 
-_(pendiente)_
+MongoDB ya crea solo el indice sobre `_id` en todas las colecciones, asi que no lo repito en las tablas. Los demas los elegi pensando en las consultas que va a hacer la API.
+
+### usuarios
+
+| Índice | Tipo | Para qué sirve |
+|---|---|---|
+| `{ email: 1 }` | Único | No permite registrar dos cuentas con el mismo email y hace rapida la busqueda del usuario en el login. |
+
+### categorias
+
+| Índice | Tipo | Para qué sirve |
+|---|---|---|
+| `{ nombre: 1 }` | Único | Evita que un admin cree dos veces la misma categoria. |
+| `{ slug: 1 }` | Único | Busca la categoria a partir de la URL (por ejemplo `/categorias/notebooks`) y evita que dos categorias tengan la misma. |
+
+### productos
+
+| Índice | Tipo | Para qué sirve |
+|---|---|---|
+| `{ categoria: 1, precio: 1 }` | Compuesto | Acelera los filtros por categoria, que son la consulta mas comun del catalogo, y permite ordenar esos resultados por precio sin que MongoDB tenga que ordenarlos en memoria. |
+| `{ slug: 1 }` | Único | Busca el producto desde la URL de su pagina y evita slugs repetidos. |
+| `{ nombre: "text", marca: "text", descripcion: "text" }` | Texto | Permite la barra de busqueda: si alguien escribe "notebook lenovo" encuentra productos por nombre, marca o descripcion. |
+
+No puse un indice aparte solo en `{ categoria: 1 }` porque el compuesto ya lo cubre. MongoDB puede usar el primer campo de un indice compuesto (`categoria`) para las consultas que filtran solo por categoria, asi que un segundo indice seria redundante y haria mas lentas las escrituras.
+
+### pedidos
+
+| Índice | Tipo | Para qué sirve |
+|---|---|---|
+| `{ usuario: 1, createdAt: -1 }` | Compuesto | Trae la seccion "Mis pedidos" de un cliente ordenada del mas nuevo al mas viejo. |
+| `{ estado: 1, createdAt: 1 }` | Compuesto | Le sirve al admin para listar los pedidos en un estado (por ejemplo los pendientes) empezando por los mas antiguos, que son los primeros que hay que despachar. |
+
+### Campos sin indice
+
+`usuarios.rol` y `productos.creadoPor` quedaron sin indice a proposito. `rol` tiene solo dos valores posibles, asi que un indice casi no filtra nada, y por `creadoPor` no se busca seguido. Cada indice ocupa espacio y se actualiza en cada escritura, por eso solo puse los que responden a consultas que la aplicacion va a hacer todo el tiempo.
 
 ## 5. Documentos de ejemplo
 
