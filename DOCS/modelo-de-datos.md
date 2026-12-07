@@ -1,37 +1,37 @@
 # TP Intermedio: diseño del modelo de datos
 
 Curso: Backend Developer, Centro de e-Learning UTN BA
-Proyecto: TechStore, e-commerce de tecnologia
+Proyecto: TechStore, e-commerce de tecnología
 
 ## 1. Elección del dominio
 
-TechStore es una tienda online de tecnologia (notebooks, celulares, perifericos, componentes de PC, etc) donde los clientes navegan el catalogo y hacen pedidos, y los administradores gestionan los productos, las categorias y el estado de los pedidos.
+TechStore es una tienda online de tecnología (notebooks, celulares, periféricos, componentes de PC, etc.) donde los clientes navegan el catálogo y hacen pedidos, y los administradores gestionan los productos, las categorías y el estado de los pedidos.
 
-Hay dos tipos de usuario. Los clientes se registran, buscan productos, filtran por categoria y hacen pedidos. Los administradores cargan y editan productos, crean categorias y van cambiando el estado de cada pedido (pendiente, enviado, entregado, etc).
+Hay dos tipos de usuario. Los clientes se registran, buscan productos, filtran por categoría y hacen pedidos. Los administradores cargan y editan productos, crean categorías y van cambiando el estado de cada pedido (pendiente, enviado, entregado, etc.).
 
 ### Colecciones del modelo
 
 | Colección | Rol en la consigna | Descripción |
 |---|---|---|
 | `usuarios` | Usuarios | Las personas que usan el sistema. Tienen un campo `rol` que puede ser `"admin"` o `"cliente"`. |
-| `productos` | Entidad principal | El catalogo de la tienda. Cada producto pertenece a una categoria. |
-| `categorias` | Entidad referenciada | Agrupan los productos (Notebooks, Celulares, Perifericos...). Van en una coleccion aparte y el producto guarda el `ObjectId` de su categoria. |
+| `productos` | Entidad principal | El catálogo de la tienda. Cada producto pertenece a una categoría. |
+| `categorias` | Entidad referenciada | Agrupan los productos (Notebooks, Celulares, Periféricos...). Van en una colección aparte y el producto guarda el `ObjectId` de su categoría. |
 | `pedidos` | Colección adicional | Las compras de los clientes. Cada pedido guarda el `ObjectId` del usuario que lo hizo. |
 
 Relaciones:
 
-- Categoria 1:N Productos. Una categoria tiene muchos productos y cada producto pertenece a una sola categoria.
+- Categoría 1:N Productos. Una categoría tiene muchos productos y cada producto pertenece a una sola categoría.
 - Usuario 1:N Pedidos. Un cliente puede hacer muchos pedidos y cada pedido es de un solo usuario.
 
 ## 2. Diagrama del modelo
 
-El diagrama esta hecho en Mermaid, asi que GitHub lo muestra directo al abrir este archivo. PK es la clave primaria (`_id`), FK un campo que guarda el `ObjectId` de otra coleccion y UK un campo que no se puede repetir.
+El diagrama está hecho en Mermaid, así que GitHub lo muestra directo al abrir este archivo. PK es la clave primaria (`_id`), FK un campo que guarda el `ObjectId` de otra colección y UK un campo que no se puede repetir.
 
 ```mermaid
 erDiagram
     categorias ||--o{ productos : "agrupa (1:N)"
     usuarios ||--o{ pedidos : "hace (1:N)"
-    usuarios ||--o{ productos : "admin que lo cargo (1:N)"
+    usuarios ||--o{ productos : "admin que lo cargó (1:N)"
     productos }o--o{ pedidos : "items[].producto (N:M)"
 
     usuarios {
@@ -91,9 +91,9 @@ erDiagram
 
 | Relación | Cardinalidad | Cómo se guarda |
 |---|---|---|
-| Categoria y Productos | 1:N | `productos.categoria` guarda el `ObjectId` de la categoria. Es la referencia obligatoria de la consigna. |
-| Usuario y Pedidos | 1:N | `pedidos.usuario` guarda el `ObjectId` del cliente que compro. |
-| Usuario (admin) y Productos | 1:N | `productos.creadoPor` guarda el `ObjectId` del admin que cargo el producto. |
+| Categoría y Productos | 1:N | `productos.categoria` guarda el `ObjectId` de la categoría. Es la referencia obligatoria de la consigna. |
+| Usuario y Pedidos | 1:N | `pedidos.usuario` guarda el `ObjectId` del cliente que compró. |
+| Usuario (admin) y Productos | 1:N | `productos.creadoPor` guarda el `ObjectId` del admin que cargó el producto. |
 | Productos y Pedidos | N:M | Cada elemento de `pedidos.items` guarda el `ObjectId` del producto. Un pedido puede tener varios productos y un producto puede estar en muchos pedidos. |
 
 ### Campos embebidos
@@ -103,94 +103,94 @@ Estos objetos no son colecciones, viven adentro del documento padre:
 | Campo | Dónde está | Estructura |
 |---|---|---|
 | `direccion` | `usuarios` | `{ calle: String, numero: String, ciudad: String, provincia: String, codigoPostal: String }` |
-| `especificaciones` | `productos` | Objeto libre segun el tipo de producto, por ejemplo `{ procesador: String, ram: String, almacenamiento: String }` en una notebook |
+| `especificaciones` | `productos` | Objeto libre según el tipo de producto, por ejemplo `{ procesador: String, ram: String, almacenamiento: String }` en una notebook |
 | `items` | `pedidos` | Array de `{ producto: ObjectId, nombre: String, precioUnitario: Number, cantidad: Number, subtotal: Number }` |
 | `direccionEnvio` | `pedidos` | Misma estructura que `usuarios.direccion` |
 
-El `numero` de la direccion y el `codigoPostal` son String y no Number porque pueden traer letras (por ejemplo "1234 B" o "C1425") y nunca se usan para hacer cuentas.
+El `numero` de la dirección y el `codigoPostal` son String y no Number porque pueden traer letras (por ejemplo "1234 B" o "C1425") y nunca se usan para hacer cuentas.
 
 ## 3. Justificación de embeber vs. referenciar
 
-La regla que segui fue esta: si un dato se comparte entre muchos documentos o tiene vida propia, va en su propia coleccion y se referencia por `ObjectId`. Si pertenece a un solo documento y siempre se lee junto con el, va embebido.
+La regla que seguí fue esta: si un dato se comparte entre muchos documentos o tiene vida propia, va en su propia colección y se referencia por `ObjectId`. Si pertenece a un solo documento y siempre se lee junto con él, va embebido.
 
-### Por qué las categorias van en una coleccion aparte
+### Por qué las categorías van en una colección aparte
 
-Una misma categoria la usan muchos productos. Si la embebiera, el nombre y la descripcion de "Notebooks" se repetirian en cada notebook del catalogo, y con cientos de productos eso es mucha informacion duplicada.
+Una misma categoría la usan muchos productos. Si la embebiera, el nombre y la descripción de "Notebooks" se repetirían en cada notebook del catálogo, y con cientos de productos eso es mucha información duplicada.
 
-El problema mas grande aparece al editar. Si un admin cambia "Perifericos" por "Perifericos y accesorios", con la categoria referenciada se modifica un solo documento en `categorias` y todos los productos ven el cambio. Embebida, habria que actualizar todos los productos de esa categoria, y si alguno queda sin actualizar el catalogo muestra dos nombres distintos para la misma categoria.
+El problema más grande aparece al editar. Si un admin cambia "Periféricos" por "Periféricos y accesorios", con la categoría referenciada se modifica un solo documento en `categorias` y todos los productos ven el cambio. Embebida, habría que actualizar todos los productos de esa categoría, y si alguno queda sin actualizar el catálogo muestra dos nombres distintos para la misma categoría.
 
-Las categorias tambien existen por su cuenta. El admin las crea antes de cargar productos, el front las lista en el menu y en los filtros, y puede haber una categoria nueva todavia sin productos. Embebidas en el producto, una categoria vacia no existiria en ningun lado y para armar el menu habria que recorrer todos los productos.
+Las categorías también existen por su cuenta. El admin las crea antes de cargar productos, el front las lista en el menú y en los filtros, y puede haber una categoría nueva todavía sin productos. Embebidas en el producto, una categoría vacía no existiría en ningún lado y para armar el menú habría que recorrer todos los productos.
 
-Tampoco tendria sentido el camino inverso, meter los productos adentro de la categoria. Un producto se lee y se edita solo (en su pagina, en el carrito, en un pedido) y la cantidad de productos por categoria no tiene limite, asi que el documento de la categoria podria crecer sin control y acercarse al maximo de 16 MB que tiene MongoDB por documento.
+Tampoco tendría sentido el camino inverso, meter los productos adentro de la categoría. Un producto se lee y se edita solo (en su página, en el carrito, en un pedido) y la cantidad de productos por categoría no tiene límite, así que el documento de la categoría podría crecer sin control y acercarse al máximo de 16 MB que tiene MongoDB por documento.
 
-Con la referencia, filtrar por categoria es una consulta simple sobre `productos.categoria` (que va con indice, ver seccion 4). Cuando hace falta mostrar el nombre de la categoria se usa `populate` en Mongoose.
+Con la referencia, filtrar por categoría es una consulta simple sobre `productos.categoria` (que va con índice, ver sección 4). Cuando hace falta mostrar el nombre de la categoría se usa `populate` en Mongoose.
 
 ### Otras referencias
 
-`pedidos.usuario` referencia al cliente por el mismo motivo. El usuario existe aunque no compre nada, puede cambiar su email o telefono y no queremos copiar sus datos en cada pedido. Los pedidos tampoco van embebidos dentro del usuario porque un cliente puede acumular muchos a lo largo del tiempo y el admin necesita listar los pedidos de todos los clientes juntos, por ejemplo para ver cuales estan pendientes de envio.
+`pedidos.usuario` referencia al cliente por el mismo motivo. El usuario existe aunque no compre nada, puede cambiar su email o teléfono y no queremos copiar sus datos en cada pedido. Los pedidos tampoco van embebidos dentro del usuario porque un cliente puede acumular muchos a lo largo del tiempo y el admin necesita listar los pedidos de todos los clientes juntos, por ejemplo para ver cuáles están pendientes de envío.
 
-`productos.creadoPor` es una referencia simple al admin que cargo el producto. Sirve para saber quien lo dio de alta sin duplicar datos del usuario.
+`productos.creadoPor` es una referencia simple al admin que cargó el producto. Sirve para saber quién lo dio de alta sin duplicar datos del usuario.
 
-### Qué decidi embeber y por qué
+### Qué decidí embeber y por qué
 
-`usuarios.direccion` es la direccion de ese usuario y nadie mas la usa. Se lee siempre junto con el perfil y no tiene sentido buscarla por separado.
+`usuarios.direccion` es la dirección de ese usuario y nadie más la usa. Se lee siempre junto con el perfil y no tiene sentido buscarla por separado.
 
-`productos.especificaciones` cambia segun el tipo de producto: una notebook tiene procesador y RAM, un mouse tiene DPI y conexion. Embebido como objeto, cada producto guarda las que le corresponden sin forzar una estructura fija, y se muestran siempre en la pagina del producto.
+`productos.especificaciones` cambia según el tipo de producto: una notebook tiene procesador y RAM, un mouse tiene DPI y conexión. Embebido como objeto, cada producto guarda las que le corresponden sin forzar una estructura fija, y se muestran siempre en la página del producto.
 
-`pedidos.items` es el caso mas importante. Cada item guarda el `ObjectId` del producto, pero tambien una copia del nombre y del precio al momento de la compra. Si despues el admin sube el precio de un producto o lo da de baja, los pedidos viejos tienen que seguir mostrando lo que el cliente pago en ese momento. Los items solo se leen junto con su pedido y un pedido tiene una cantidad acotada de items, asi que el documento no crece sin limite.
+`pedidos.items` es el caso más importante. Cada item guarda el `ObjectId` del producto, pero también una copia del nombre y del precio al momento de la compra. Si después el admin sube el precio de un producto o lo da de baja, los pedidos viejos tienen que seguir mostrando lo que el cliente pagó en ese momento. Los items solo se leen junto con su pedido y un pedido tiene una cantidad acotada de items, así que el documento no crece sin límite.
 
-`pedidos.direccionEnvio` es una copia de la direccion a la que se mando ese pedido. Si el cliente se muda y cambia su direccion en el perfil, el pedido anterior tiene que seguir mostrando a donde se envio.
+`pedidos.direccionEnvio` es una copia de la dirección a la que se mandó ese pedido. Si el cliente se muda y cambia su dirección en el perfil, el pedido anterior tiene que seguir mostrando adónde se envió.
 
-Guardar `subtotal` en cada item y `total` en el pedido tambien sigue esa idea: se calculan una sola vez al confirmar la compra y quedan fijos, asi el historial no depende de los precios actuales.
+Guardar `subtotal` en cada item y `total` en el pedido también sigue esa idea: se calculan una sola vez al confirmar la compra y quedan fijos, así el historial no depende de los precios actuales.
 
 ## 4. Índices propuestos
 
-MongoDB ya crea solo el indice sobre `_id` en todas las colecciones, asi que no lo repito en las tablas. Los demas los elegi pensando en las consultas que va a hacer la API.
+MongoDB ya crea solo el índice sobre `_id` en todas las colecciones, así que no lo repito en las tablas. Los demás los elegí pensando en las consultas que va a hacer la API.
 
 ### usuarios
 
 | Índice | Tipo | Para qué sirve |
 |---|---|---|
-| `{ email: 1 }` | Único | No permite registrar dos cuentas con el mismo email y hace rapida la busqueda del usuario en el login. |
+| `{ email: 1 }` | Único | No permite registrar dos cuentas con el mismo email y hace rápida la búsqueda del usuario en el login. |
 
 ### categorias
 
 | Índice | Tipo | Para qué sirve |
 |---|---|---|
-| `{ nombre: 1 }` | Único | Evita que un admin cree dos veces la misma categoria. |
-| `{ slug: 1 }` | Único | Busca la categoria a partir de la URL (por ejemplo `/categorias/notebooks`) y evita que dos categorias tengan la misma. |
+| `{ nombre: 1 }` | Único | Evita que un admin cree dos veces la misma categoría. |
+| `{ slug: 1 }` | Único | Busca la categoría a partir de la URL (por ejemplo `/categorias/notebooks`) y evita que dos categorías tengan la misma. |
 
 ### productos
 
 | Índice | Tipo | Para qué sirve |
 |---|---|---|
-| `{ categoria: 1, precio: 1 }` | Compuesto | Acelera los filtros por categoria, que son la consulta mas comun del catalogo, y permite ordenar esos resultados por precio sin que MongoDB tenga que ordenarlos en memoria. |
-| `{ slug: 1 }` | Único | Busca el producto desde la URL de su pagina y evita slugs repetidos. |
-| `{ nombre: "text", marca: "text", descripcion: "text" }` | Texto | Permite la barra de busqueda: si alguien escribe "notebook lenovo" encuentra productos por nombre, marca o descripcion. |
+| `{ categoria: 1, precio: 1 }` | Compuesto | Acelera los filtros por categoría, que son la consulta más común del catálogo, y permite ordenar esos resultados por precio sin que MongoDB tenga que ordenarlos en memoria. |
+| `{ slug: 1 }` | Único | Busca el producto desde la URL de su página y evita slugs repetidos. |
+| `{ nombre: "text", marca: "text", descripcion: "text" }` | Texto | Permite la barra de búsqueda: si alguien escribe "notebook lenovo" encuentra productos por nombre, marca o descripción. |
 
-No puse un indice aparte solo en `{ categoria: 1 }` porque el compuesto ya lo cubre. MongoDB puede usar el primer campo de un indice compuesto (`categoria`) para las consultas que filtran solo por categoria, asi que un segundo indice seria redundante y haria mas lentas las escrituras.
+No puse un índice aparte solo en `{ categoria: 1 }` porque el compuesto ya lo cubre. MongoDB puede usar el primer campo de un índice compuesto (`categoria`) para las consultas que filtran solo por categoría, así que un segundo índice sería redundante y haría más lentas las escrituras.
 
 ### pedidos
 
 | Índice | Tipo | Para qué sirve |
 |---|---|---|
-| `{ usuario: 1, createdAt: -1 }` | Compuesto | Trae la seccion "Mis pedidos" de un cliente ordenada del mas nuevo al mas viejo. |
-| `{ estado: 1, createdAt: 1 }` | Compuesto | Le sirve al admin para listar los pedidos en un estado (por ejemplo los pendientes) empezando por los mas antiguos, que son los primeros que hay que despachar. |
+| `{ usuario: 1, createdAt: -1 }` | Compuesto | Trae la sección "Mis pedidos" de un cliente ordenada del más nuevo al más viejo. |
+| `{ estado: 1, createdAt: 1 }` | Compuesto | Le sirve al admin para listar los pedidos en un estado (por ejemplo los pendientes) empezando por los más antiguos, que son los primeros que hay que despachar. |
 
-### Campos sin indice
+### Campos sin índice
 
-`usuarios.rol` y `productos.creadoPor` quedaron sin indice a proposito. `rol` tiene solo dos valores posibles, asi que un indice casi no filtra nada, y por `creadoPor` no se busca seguido. Cada indice ocupa espacio y se actualiza en cada escritura, por eso solo puse los que responden a consultas que la aplicacion va a hacer todo el tiempo.
+`usuarios.rol` y `productos.creadoPor` quedaron sin índice a propósito. `rol` tiene solo dos valores posibles, así que un índice casi no filtra nada, y por `creadoPor` no se busca seguido. Cada índice ocupa espacio y se actualiza en cada escritura, por eso solo puse los que responden a consultas que la aplicación va a hacer todo el tiempo.
 
 ## 5. Documentos de ejemplo
 
-Los documentos estan escritos en formato Extended JSON, el mismo que usan `mongoexport` y `mongoimport`. Por eso los `ObjectId` aparecen como `{ "$oid": "..." }` y las fechas como `{ "$date": "..." }`, asi se ve el tipo real de cada campo. Los precios estan en pesos argentinos y son Number enteros.
+Los documentos están escritos en formato Extended JSON, el mismo que usan `mongoexport` y `mongoimport`. Por eso los `ObjectId` aparecen como `{ "$oid": "..." }` y las fechas como `{ "$date": "..." }`, así se ve el tipo real de cada campo. Los precios están en pesos argentinos y son Number enteros.
 
-Los IDs estan armados para que sea facil seguir las referencias: los de `usuarios` empiezan con `665f1a`, los de `categorias` con `665f2b`, los de `productos` con `665f3c` y los de `pedidos` con `665f4d`. Todas las referencias apuntan a documentos que existen en estos ejemplos.
+Los IDs están armados para que sea fácil seguir las referencias: los de `usuarios` empiezan con `665f1a`, los de `categorias` con `665f2b`, los de `productos` con `665f3c` y los de `pedidos` con `665f4d`. Todas las referencias apuntan a documentos que existen en estos ejemplos.
 
-Hay algunos casos puestos a proposito:
+Hay algunos casos puestos a propósito:
 
-- El primer pedido de Sofia tiene la notebook a $849.999, pero hoy el producto cuesta $899.999. Es el precio que pago antes del aumento y muestra por que los items guardan una copia del precio.
-- El segundo pedido de Sofia se manda a una direccion distinta a la de su perfil, por eso `direccionEnvio` va embebida en el pedido.
+- El primer pedido de Sofía tiene la notebook a $849.999, pero hoy el producto cuesta $899.999. Es el precio que pagó antes del aumento y muestra por qué los items guardan una copia del precio.
+- El segundo pedido de Sofía se manda a una dirección distinta a la de su perfil, por eso `direccionEnvio` va embebida en el pedido.
 - El teclado HyperX tiene `stock: 0` (producto sin stock que sigue publicado) y Valentina tiene `activo: false` (cuenta dada de baja que igual conserva su pedido cancelado).
 
 ### usuarios
@@ -204,7 +204,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
       "$oid": "665f1a000000000000000001"
     },
     "nombre": "Martina",
-    "apellido": "Gomez",
+    "apellido": "Gómez",
     "email": "martina.gomez@techstore.com",
     "password": "$2b$10$Qe8vJpZ1kM3xYw7HnA2uLe9rT4sB6cD1fG5hJ8kL0mN2pR4tV6xZa",
     "rol": "admin",
@@ -229,7 +229,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
       "$oid": "665f1a000000000000000002"
     },
     "nombre": "Lucas",
-    "apellido": "Fernandez",
+    "apellido": "Fernández",
     "email": "lucas.fernandez@techstore.com",
     "password": "$2b$10$Zx4cV7bN1mQ9wE3rT6yU8iO2pA5sD7fG0hJ3kL6zX9cV2bN5mQ8wE",
     "rol": "admin",
@@ -253,8 +253,8 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "_id": {
       "$oid": "665f1a000000000000000003"
     },
-    "nombre": "Sofia",
-    "apellido": "Perez",
+    "nombre": "Sofía",
+    "apellido": "Pérez",
     "email": "sofi.perez@gmail.com",
     "password": "$2b$10$Hk2jL4mN6pQ8rS0tU2vW4xY6zA8bC0dE2fG4hI6jK8lM0nO2pQ4rS",
     "rol": "cliente",
@@ -279,7 +279,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
       "$oid": "665f1a000000000000000004"
     },
     "nombre": "Juan",
-    "apellido": "Rodriguez",
+    "apellido": "Rodríguez",
     "email": "juanrodriguez88@hotmail.com",
     "password": "$2b$10$Ab3cD5eF7gH9iJ1kL3mN5oP7qR9sT1uV3wX5yZ7aB9cD1eF3gH5iJ",
     "rol": "cliente",
@@ -287,8 +287,8 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "direccion": {
       "calle": "Bv. San Juan",
       "numero": "560 2B",
-      "ciudad": "Cordoba",
-      "provincia": "Cordoba",
+      "ciudad": "Córdoba",
+      "provincia": "Córdoba",
       "codigoPostal": "X5000"
     },
     "activo": true,
@@ -304,13 +304,13 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
       "$oid": "665f1a000000000000000005"
     },
     "nombre": "Valentina",
-    "apellido": "Lopez",
+    "apellido": "López",
     "email": "vale.lopez@yahoo.com",
     "password": "$2b$10$Mn8bV6cX4zL2kJ0hG8fD6sA4qW2eR0tY8uI6oP4aS2dF0gH8jK6lZ",
     "rol": "cliente",
     "telefono": "2614567123",
     "direccion": {
-      "calle": "San Martin",
+      "calle": "San Martín",
       "numero": "1520",
       "ciudad": "Mendoza",
       "provincia": "Mendoza",
@@ -365,7 +365,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "_id": {
       "$oid": "665f2b000000000000000003"
     },
-    "nombre": "Perifericos",
+    "nombre": "Periféricos",
     "slug": "perifericos",
     "descripcion": "Mouses, teclados, auriculares y monitores",
     "activa": true,
@@ -438,7 +438,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     },
     "nombre": "Samsung Galaxy A55 5G 256 GB",
     "slug": "samsung-galaxy-a55-5g-256gb",
-    "descripcion": "Celular con pantalla Super AMOLED de 6.6 pulgadas y triple camara de 50 MP.",
+    "descripcion": "Celular con pantalla Super AMOLED de 6.6 pulgadas y triple cámara de 50 MP.",
     "marca": "Samsung",
     "precio": 649999,
     "stock": 20,
@@ -501,9 +501,9 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "_id": {
       "$oid": "665f3c000000000000000004"
     },
-    "nombre": "Teclado mecanico HyperX Alloy Origins Core",
+    "nombre": "Teclado mecánico HyperX Alloy Origins Core",
     "slug": "teclado-hyperx-alloy-origins-core",
-    "descripcion": "Teclado mecanico TKL con switches HyperX Red e iluminacion RGB.",
+    "descripcion": "Teclado mecánico TKL con switches HyperX Red e iluminación RGB.",
     "marca": "HyperX",
     "precio": 119999,
     "stock": 0,
@@ -535,7 +535,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     },
     "nombre": "Memoria RAM Kingston Fury Beast 16 GB DDR4",
     "slug": "ram-kingston-fury-beast-16gb-ddr4",
-    "descripcion": "Modulo de memoria DDR4 de 16 GB a 3200 MHz para PC de escritorio.",
+    "descripcion": "Módulo de memoria DDR4 de 16 GB a 3200 MHz para PC de escritorio.",
     "marca": "Kingston",
     "precio": 54999,
     "stock": 50,
@@ -634,8 +634,8 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "direccionEnvio": {
       "calle": "Bv. San Juan",
       "numero": "560 2B",
-      "ciudad": "Cordoba",
-      "provincia": "Cordoba",
+      "ciudad": "Córdoba",
+      "provincia": "Córdoba",
       "codigoPostal": "X5000"
     },
     "createdAt": {
@@ -666,7 +666,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "total": 649999,
     "estado": "pendiente",
     "direccionEnvio": {
-      "calle": "Cordoba",
+      "calle": "Córdoba",
       "numero": "1980",
       "ciudad": "Rosario",
       "provincia": "Santa Fe",
@@ -691,7 +691,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
         "producto": {
           "$oid": "665f3c000000000000000004"
         },
-        "nombre": "Teclado mecanico HyperX Alloy Origins Core",
+        "nombre": "Teclado mecánico HyperX Alloy Origins Core",
         "precioUnitario": 119999,
         "cantidad": 1,
         "subtotal": 119999
@@ -709,7 +709,7 @@ Los valores de `password` son hashes de ejemplo de bcrypt, no contraseñas reale
     "total": 194998,
     "estado": "cancelado",
     "direccionEnvio": {
-      "calle": "San Martin",
+      "calle": "San Martín",
       "numero": "1520",
       "ciudad": "Mendoza",
       "provincia": "Mendoza",
